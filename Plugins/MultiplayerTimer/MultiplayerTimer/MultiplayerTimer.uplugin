@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0.0",
+	"FriendlyName": "Aroha Multiplayer Timer",
+	"Description": "Simple and lightweight multiplayer timer system using Gameplay Tags.",
+	"Category": "Gameplay",
+	"CreatedBy": "AROHA",
+	"CreatedByURL": "",
+	"DocsURL": "",
+	"MarketplaceURL": "",
+	"SupportURL": "",
+	"EngineVersion": "5.5.0",
+	"CanContainContent": false,
+	"Installed": true,
+	"Modules": [
+		{
+			"Name": "ArohaMultiplayerTimer",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}
