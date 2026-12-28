@@ -128,22 +128,17 @@ void AMyPlayerController::ClientHUDStateChanged_Implementation(EHUDState NewStat
 void AMyPlayerController::StartMapStreamingCheck()
 {
 	UWorld* World = GetWorld();
-	if (!World)
-	{
-		return;
-	}
 
-	IRenderAssetStreamingManager& StreamingManager =
-		IStreamingManager::Get().GetRenderAssetStreamingManager();
+	if (!World || !IsLocalController()) { return; }
+	
+	MapIsLoaded = false;
 
-	// Recalcula texturas e meshes necessárias para a view atual.
+	IRenderAssetStreamingManager& StreamingManager =IStreamingManager::Get().GetRenderAssetStreamingManager();
 	StreamingManager.UpdateResourceStreaming(0.0f, true);
-
 	LastStreamingUpdateId = StreamingManager.GetNumWantingResourcesID();
 	StableEvaluationCount = 0;
 	StreamingCheckStartTime = World->GetRealTimeSeconds();
 
-	// Rate = 0.05f (nunca 0.0f, senão o timer é limpo em vez de rodar)
 	World->GetTimerManager().SetTimer(
 		StreamingCheckTimer,
 		this,
@@ -157,33 +152,29 @@ void AMyPlayerController::StartMapStreamingCheck()
 void AMyPlayerController::CheckMapStreaming()
 {
 	UWorld* World = GetWorld();
-	if (!World)
-	{
-		return;
-	}
 
-	IRenderAssetStreamingManager& StreamingManager =
-		IStreamingManager::Get().GetRenderAssetStreamingManager();
+	if (!World) { return; }
 
-	StreamingManager.UpdateResourceStreaming(StreamingCheckInterval, true);
-
+	IRenderAssetStreamingManager& StreamingManager = IStreamingManager::Get().GetRenderAssetStreamingManager();
 	const int32 CurrentUpdateId = StreamingManager.GetNumWantingResourcesID();
 
-	// Só conta quando o sistema realmente reavaliou o streaming.
+	// Contabiliza apenas novas avaliações do streaming.
 	if (CurrentUpdateId != LastStreamingUpdateId)
 	{
 		LastStreamingUpdateId = CurrentUpdateId;
+		StableEvaluationCount = (StreamingManager.GetNumWantingResources() == 0)
+			? StableEvaluationCount + 1
+			: 0;
 	}
 
-	StableEvaluationCount = (StreamingManager.GetNumWantingResources() == 0) ? StableEvaluationCount + 1 : 0;
-
-	const double ElapsedTime = World->GetRealTimeSeconds() - StreamingCheckStartTime;
+	const double ElapsedTime =World->GetRealTimeSeconds() - StreamingCheckStartTime;
 	const bool bStreamingReady = StableEvaluationCount >= RequiredStableEvaluations;
 	const bool bTimedOut = ElapsedTime >= MaxWaitTime;
 
 	if (bStreamingReady || bTimedOut)
 	{
 		World->GetTimerManager().ClearTimer(StreamingCheckTimer);
-		OnMapFullyLoaded(); // dispara o evento do Blueprint
+
+		MapIsLoaded = true;
 	}
 }

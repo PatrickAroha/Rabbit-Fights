@@ -55,13 +55,12 @@ public:
 	UPROPERTY(Transient)
 	bool bHUDCreated = false;
 
+	UPROPERTY(BlueprintReadOnly, Category = "Map Streaming")
+	bool MapIsLoaded = false;
+	
 	//----------------------- CLAUDE + GPT ----------------------------------
 
-	UFUNCTION(BlueprintImplementableEvent, Category = "Streaming")
-	void OnMapFullyLoaded();
-	
 private:
-
 	
 	void StartMapStreamingCheck();
 	void CheckMapStreaming();
